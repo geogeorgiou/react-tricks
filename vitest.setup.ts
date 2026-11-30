@@ -10,7 +10,7 @@ globalThis.ResizeObserver ??= class {
   disconnect() {}
 };
 
-// Node-environment tests (scripts/) have no DOM to stub.
+// The node project (every `.test.ts` file) has no DOM to stub.
 if (typeof window !== 'undefined') {
   // jsdom has no matchMedia; the sidebar's mobile hook reads it.
   window.matchMedia ??= ((query: string) => ({

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { beforeEach, describe, expect, test } from 'vite-plus/test';
 
 import { CLOSED_SECTIONS_KEY, readClosedSections } from './closed-sections';

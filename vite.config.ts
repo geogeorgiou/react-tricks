@@ -272,15 +272,35 @@ export default defineConfig({
     },
   },
   test: {
-    environment: 'jsdom',
     setupFiles: ['./vitest.setup.ts'],
-    include: [
-      'src/**/*.test.{ts,tsx}',
-      '.sandcastle/**/*.test.ts',
-      'scripts/**/*.test.ts',
-    ],
+    pool: 'threads',
     coverage: {
       exclude: ['src/**/test-utils/**', 'src/main.tsx'],
     },
+    // The file extension picks the environment: a `.test.ts` file runs in
+    // Node, a `.test.tsx` file renders components in jsdom. A `.test.ts` file
+    // that needs the DOM opts in with `// @vitest-environment jsdom`.
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'node',
+          environment: 'node',
+          include: [
+            'src/**/*.test.ts',
+            '.sandcastle/**/*.test.ts',
+            'scripts/**/*.test.ts',
+          ],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'jsdom',
+          environment: 'jsdom',
+          include: ['src/**/*.test.tsx'],
+        },
+      },
+    ],
   },
 });
