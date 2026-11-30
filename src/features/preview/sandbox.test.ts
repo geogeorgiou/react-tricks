@@ -17,7 +17,7 @@ import {
 const realDebug = vi.spyOn(console, 'debug').mockImplementation(() => {});
 installSandbox();
 
-const messages = () => getEntries().map((e) => e.message);
+const messages = (read = getEntries) => read().map((e) => e.message);
 const flushMicrotasks = () => new Promise<void>((r) => queueMicrotask(r));
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -199,7 +199,7 @@ describe('a freshly loaded sandbox', () => {
 
       fresh.beginSession();
       console.debug('once');
-      expect(fresh.getEntries().map((e) => e.message)).toEqual(['once']);
+      expect(messages(fresh.getEntries)).toEqual(['once']);
       await flushMicrotasks();
       expect(listener).toHaveBeenCalled();
     } finally {
