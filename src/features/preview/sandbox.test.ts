@@ -169,6 +169,7 @@ describe('preview sandbox', () => {
     );
     expect(formatMessage(['%cstyled', 'color: red'])).toBe('styled');
     expect(formatMessage([{ a: 1 }])).toBe('{\n  "a": 1\n}');
+    expect(formatMessage([1, 'apple'])).toBe('1 apple');
     expect(formatMessage(['100%% done'])).toBe('100% done');
     expect(formatMessage(['%s and %s', 'a'])).toBe('a and %s');
     expect(formatMessage(['%s!', 'a', 'b'])).toBe('a! b');
