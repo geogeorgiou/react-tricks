@@ -181,7 +181,10 @@ describe('a freshly loaded sandbox', () => {
   test('starts empty, not recording and not installed', async () => {
     const levels = ['log', 'info', 'warn', 'error', 'debug'] as const;
     const savedConsole = levels.map((level) => console[level]);
-    const { setInterval, clearInterval } = window;
+    const savedTimers = {
+      setInterval: window.setInterval,
+      clearInterval: window.clearInterval,
+    };
     vi.resetModules();
     const fresh = await import('./sandbox');
     try {
@@ -201,7 +204,7 @@ describe('a freshly loaded sandbox', () => {
       expect(listener).toHaveBeenCalled();
     } finally {
       levels.forEach((level, i) => (console[level] = savedConsole[i]));
-      Object.assign(window, { setInterval, clearInterval });
+      Object.assign(window, savedTimers);
     }
   });
 });
