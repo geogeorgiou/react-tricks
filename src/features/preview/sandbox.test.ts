@@ -175,6 +175,37 @@ describe('preview sandbox', () => {
   });
 });
 
+describe('a freshly loaded sandbox', () => {
+  // A fresh copy of the module, so its starting state is read as it loads.
+  // It patches the console and timers again, so they are put back after.
+  test('starts empty, not recording and not installed', async () => {
+    const levels = ['log', 'info', 'warn', 'error', 'debug'] as const;
+    const savedConsole = levels.map((level) => console[level]);
+    const { setInterval, clearInterval } = window;
+    vi.resetModules();
+    const fresh = await import('./sandbox');
+    try {
+      expect(fresh.getEntries()).toEqual([]);
+
+      const listener = vi.fn();
+      fresh.subscribe(listener);
+      fresh.installSandbox();
+      fresh.installSandbox();
+      console.debug('too early');
+      expect(fresh.getEntries()).toEqual([]);
+
+      fresh.beginSession();
+      console.debug('once');
+      expect(fresh.getEntries().map((e) => e.message)).toEqual(['once']);
+      await flushMicrotasks();
+      expect(listener).toHaveBeenCalled();
+    } finally {
+      levels.forEach((level, i) => (console[level] = savedConsole[i]));
+      Object.assign(window, { setInterval, clearInterval });
+    }
+  });
+});
+
 describe('formatArg', () => {
   test('names the function, or calls it anonymous', () => {
     function named() {}
