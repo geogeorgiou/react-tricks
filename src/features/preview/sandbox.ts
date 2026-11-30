@@ -43,27 +43,26 @@ function scheduleNotify() {
 }
 
 export function formatArg(arg: unknown): string {
-  if (typeof arg === 'string') return arg;
   if (typeof arg === 'function') return `ƒ ${arg.name || 'anonymous'}()`;
   if (arg instanceof Error) return `${arg.name}: ${arg.message}`;
-  if (typeof arg === 'object' && arg !== null) {
+  // `null` is an object here too, and JSON.stringify gives it back as "null".
+  if (typeof arg === 'object') {
     try {
       return JSON.stringify(arg, null, 2);
     } catch {
-      // Circular structures can't be JSON-stringified; fall back to the default tag.
-      // oxlint-disable-next-line typescript/no-base-to-string
-      return String(arg);
+      // Circular structures can't be JSON-stringified; fall back to the object tag.
+      return Object.prototype.toString.call(arg);
     }
   }
+  // Only strings, numbers and other primitives reach here.
+  // oxlint-disable-next-line typescript/no-base-to-string
   return String(arg);
 }
 
 /** Applies printf-style substitutions (`%s`, `%o`, `%c`…) like the browser console. */
 export function formatMessage(args: unknown[]): string {
   const [first, ...rest] = args;
-  if (typeof first !== 'string' || !first.includes('%')) {
-    return args.map(formatArg).join(' ');
-  }
+  if (typeof first !== 'string') return args.map(formatArg).join(' ');
 
   const head = first.replace(/%[sdifoOc%]/g, (token) => {
     if (token === '%%') return '%';

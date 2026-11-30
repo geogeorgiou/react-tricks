@@ -11,8 +11,9 @@ export const CLOSED_SECTIONS_KEY = 'sidebar_closed_sections';
 
 export function readClosedSections(): SectionTitle[] {
   try {
+    // With nothing stored this parses "null", which is not an array.
     const stored: unknown = JSON.parse(
-      localStorage.getItem(CLOSED_SECTIONS_KEY) ?? '[]',
+      String(localStorage.getItem(CLOSED_SECTIONS_KEY)),
     );
     return Array.isArray(stored) ? stored.filter(isSectionTitle) : [];
   } catch {
