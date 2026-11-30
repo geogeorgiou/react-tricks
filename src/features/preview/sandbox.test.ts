@@ -233,5 +233,8 @@ describe('formatArg', () => {
     const circular: { self?: unknown } = {};
     circular.self = circular;
     expect(formatArg(circular)).toBe('[object Object]');
+    const circularList: unknown[] = [1];
+    circularList.push(circularList);
+    expect(formatArg(circularList)).toBe('[object Array]');
   });
 });
